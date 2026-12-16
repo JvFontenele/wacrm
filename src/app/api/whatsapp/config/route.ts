@@ -349,7 +349,9 @@ async function saveEvolutionConfig(
   }
 
   if (existing) {
-    const { error } = await supabase
+    // Writes go through the service role, like the Meta path below:
+    // the authenticated role has no write grant here (migration 064).
+    const { error } = await supabaseAdmin()
       .from('whatsapp_config')
       .update(row)
       .eq('account_id', accountId)
@@ -361,7 +363,9 @@ async function saveEvolutionConfig(
       )
     }
   } else {
-    const { error } = await supabase
+    // Writes go through the service role, like the Meta path below:
+    // the authenticated role has no write grant here (migration 064).
+    const { error } = await supabaseAdmin()
       .from('whatsapp_config')
       .insert({ account_id: accountId, user_id: userId, ...row })
     if (error) {
