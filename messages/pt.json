@@ -2005,7 +2005,21 @@
       "phoneNumberIdNotNumeric": "O Phone Number ID deve conter apenas dígitos. Copie o id numérico em Meta → WhatsApp → Configuração da API, não o número de telefone em si.",
       "wabaIdNotNumeric": "O ID da conta do WhatsApp Business deve conter apenas dígitos. Copie-o em Meta → WhatsApp → Configuração da API.",
       "wabaSubscribed": "A conta do WhatsApp Business está inscrita neste app — os webhooks de entrada podem ser entregues.",
-      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la."
+      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la.",
+      "apiTypeLabel": "Tipo de conexão",
+      "apiTypeMeta": "API oficial (Meta)",
+      "apiTypeEvolution": "API não oficial (Evolution)",
+      "evoWarning": "Conexão não oficial via WhatsApp Web. Isso viola os Termos de Serviço do WhatsApp e o número pode ser banido sem aviso. Use um número dedicado para testes — não o seu número principal.",
+      "evoServerUrl": "URL do servidor",
+      "evoServerUrlHint": "URL base do seu servidor Evolution API, ex.: http://localhost:8080",
+      "evoInstanceName": "Nome da instância",
+      "evoInstanceNameHint": "A instância que você criou no servidor Evolution.",
+      "evoApiKey": "Chave de API da instância",
+      "evoApiKeyPlaceholder": "A apikey da sua instância Evolution",
+      "evoUrlInstanceRequired": "A URL do servidor e o nome da instância são obrigatórios.",
+      "evoApiKeyRequired": "A chave de API da instância é obrigatória na primeira configuração.",
+      "evoConnected": "Evolution conectada — a instância está vinculada e pronta.",
+      "evoSavedNotConnected": "Salvo, mas a instância ainda não está vinculada. Leia o QR code na Evolution e salve novamente para confirmar a conexão."
     },
     "sections": {
       "overview": "Visão geral",

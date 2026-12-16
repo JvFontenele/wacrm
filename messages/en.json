@@ -2005,7 +2005,21 @@
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
-      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it."
+      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
+      "apiTypeLabel": "Connection type",
+      "apiTypeMeta": "Official API (Meta)",
+      "apiTypeEvolution": "Unofficial API (Evolution)",
+      "evoWarning": "Unofficial transport via WhatsApp Web. This violates WhatsApp's Terms of Service and the number can be banned without warning. Use a dedicated number for testing — not your main line.",
+      "evoServerUrl": "Server URL",
+      "evoServerUrlHint": "Base URL of your Evolution API server, e.g. http://localhost:8080",
+      "evoInstanceName": "Instance name",
+      "evoInstanceNameHint": "The instance you created on the Evolution server.",
+      "evoApiKey": "Instance API key",
+      "evoApiKeyPlaceholder": "Your Evolution instance apikey",
+      "evoUrlInstanceRequired": "Server URL and instance name are required.",
+      "evoApiKeyRequired": "Instance API key is required for initial setup.",
+      "evoConnected": "Evolution connected — the instance is linked and ready.",
+      "evoSavedNotConnected": "Saved, but the instance isn't linked yet. Scan the QR code in Evolution, then save again to confirm the connection."
     },
     "sections": {
       "overview": "Overview",

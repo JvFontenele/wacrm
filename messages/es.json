@@ -2005,7 +2005,21 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "apiTypeLabel": "Tipo de conexión",
+      "apiTypeMeta": "API oficial (Meta)",
+      "apiTypeEvolution": "API no oficial (Evolution)",
+      "evoWarning": "Conexión no oficial vía WhatsApp Web. Esto infringe los Términos de Servicio de WhatsApp y el número puede ser bloqueado sin aviso. Usa un número dedicado para pruebas, no tu línea principal.",
+      "evoServerUrl": "URL del servidor",
+      "evoServerUrlHint": "URL base de tu servidor Evolution API, p. ej. http://localhost:8080",
+      "evoInstanceName": "Nombre de la instancia",
+      "evoInstanceNameHint": "La instancia que creaste en el servidor Evolution.",
+      "evoApiKey": "Clave API de la instancia",
+      "evoApiKeyPlaceholder": "La apikey de tu instancia Evolution",
+      "evoUrlInstanceRequired": "La URL del servidor y el nombre de la instancia son obligatorios.",
+      "evoApiKeyRequired": "La clave API de la instancia es obligatoria en la configuración inicial.",
+      "evoConnected": "Evolution conectada: la instancia está vinculada y lista.",
+      "evoSavedNotConnected": "Guardado, pero la instancia aún no está vinculada. Escanea el código QR en Evolution y vuelve a guardar para confirmar la conexión."
     },
     "sections": {
       "overview": "Resumen",
