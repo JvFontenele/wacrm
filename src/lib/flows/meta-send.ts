@@ -10,6 +10,7 @@ import {
 } from '@/lib/whatsapp/meta-api'
 import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { sendEvolutionMedia, sendEvolutionText } from '@/lib/whatsapp/evolution-api'
 import {
   persistBotMessage,
   resolveEngineRecipient,
@@ -32,10 +33,10 @@ const t = getT('LibErrors')
 export async function loadAccountMetaCredentials(
   db: ReturnType<typeof supabaseAdmin>,
   accountId: string,
-): Promise<{ phoneNumberId: string; accessToken: string }> {
+): Promise<AccountSendCredentials> {
   const { data: config, error: configErr } = await db
     .from('whatsapp_config')
-    .select('phone_number_id, access_token')
+    .select('phone_number_id, access_token, api_type, api_url, instance_name')
     .eq('account_id', accountId)
     .single()
   if (configErr || !config) {
@@ -44,7 +45,38 @@ export async function loadAccountMetaCredentials(
   return {
     phoneNumberId: config.phone_number_id,
     accessToken: decrypt(config.access_token),
+    evolution:
+      config.api_type === 'evolution'
+        ? { apiUrl: config.api_url, instanceName: config.instance_name }
+        : null,
   }
+}
+
+export interface AccountSendCredentials {
+  phoneNumberId: string
+  accessToken: string
+  /** Set when the account sends through Evolution instead of Meta. */
+  evolution: { apiUrl: string; instanceName: string } | null
+}
+
+/**
+ * Evolution (WhatsApp Web) has no reliable buttons/lists, so an
+ * interactive prompt goes out as a numbered text menu. The flow engine
+ * accepts the number or the option title back (see matchTextReply).
+ */
+export function interactiveAsText(payload: InteractiveMessagePayload): string {
+  const titles =
+    payload.kind === 'buttons'
+      ? payload.buttons.map((b) => b.title)
+      : payload.sections.flatMap((sec) => sec.rows.map((r) => r.title))
+  return [
+    payload.header ? `*${payload.header}*` : null,
+    payload.body,
+    titles.map((title, i) => `${i + 1}. ${title}`).join('\n'),
+    payload.footer ? `_${payload.footer}_` : null,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 interface EngineSendTargetArgs {
@@ -56,10 +88,7 @@ interface EngineSendTargetArgs {
 /** Resolve recipient → load credentials → send with phone variants → persist. */
 async function engineSendBase(
   args: EngineSendTargetArgs,
-  send: (
-    creds: { phoneNumberId: string; accessToken: string },
-    phone: string,
-  ) => Promise<MetaSendResult>,
+  send: (creds: AccountSendCredentials, phone: string) => Promise<MetaSendResult>,
   message: (waMessageId: string) => {
     row: Record<string, unknown>
     lastMessageText: string
@@ -119,13 +148,15 @@ export async function engineSendText(
 ): Promise<{ whatsapp_message_id: string }> {
   return engineSendBase(
     args,
-    ({ phoneNumberId, accessToken }, phone) =>
-      sendTextMessage({
-        phoneNumberId,
-        accessToken,
-        to: phone,
-        text: args.text,
-      }),
+    ({ phoneNumberId, accessToken, evolution }, phone) =>
+      evolution
+        ? sendEvolutionText({ ...evolution, apiKey: accessToken, to: phone, text: args.text })
+        : sendTextMessage({
+            phoneNumberId,
+            accessToken,
+            to: phone,
+            text: args.text,
+          }),
     (waMessageId) => ({
       row: {
         content_type: 'text',
@@ -165,8 +196,18 @@ export async function engineSendMedia(
 ): Promise<{ whatsapp_message_id: string }> {
   return engineSendBase(
     args,
-    ({ phoneNumberId, accessToken }, phone) =>
-      sendMediaMessage({
+    ({ phoneNumberId, accessToken, evolution }, phone) =>
+      evolution
+        ? sendEvolutionMedia({
+            ...evolution,
+            apiKey: accessToken,
+            to: phone,
+            kind: args.kind,
+            link: args.link,
+            caption: args.caption,
+            filename: args.filename,
+          })
+        : sendMediaMessage({
         phoneNumberId,
         accessToken,
         to: phone,
@@ -250,9 +291,36 @@ type SendInput =
 async function sendInteractiveViaMeta(
   input: SendInput,
 ): Promise<{ whatsapp_message_id: string }> {
+  // interactive_reply_id stays unset (the webhook fills it on the
+  // customer's tap); the payload is stored so the inbox can re-render it.
+  const interactivePayload: InteractiveMessagePayload =
+    input.kind === 'buttons'
+      ? {
+          kind: 'buttons',
+          body: input.bodyText,
+          header: input.headerText,
+          footer: input.footerText,
+          buttons: input.buttons,
+        }
+      : {
+          kind: 'list',
+          body: input.bodyText,
+          header: input.headerText,
+          footer: input.footerText,
+          button_label: input.buttonLabel,
+          sections: input.sections,
+        }
   return engineSendBase(
     input,
-    ({ phoneNumberId, accessToken }, phone) => {
+    ({ phoneNumberId, accessToken, evolution }, phone) => {
+      if (evolution) {
+        return sendEvolutionText({
+          ...evolution,
+          apiKey: accessToken,
+          to: phone,
+          text: interactiveAsText(interactivePayload),
+        })
+      }
       if (input.kind === 'buttons') {
         return sendInteractiveButtons({
           phoneNumberId,
@@ -276,26 +344,6 @@ async function sendInteractiveViaMeta(
       })
     },
     (waMessageId) => {
-      // interactive_reply_id stays unset (the webhook fills it on the
-      // customer's tap); the payload is stored so the inbox can re-render it.
-      const interactivePayload: InteractiveMessagePayload =
-        input.kind === 'buttons'
-          ? {
-              kind: 'buttons',
-              body: input.bodyText,
-              header: input.headerText,
-              footer: input.footerText,
-              buttons: input.buttons,
-            }
-          : {
-              kind: 'list',
-              body: input.bodyText,
-              header: input.headerText,
-              footer: input.footerText,
-              button_label: input.buttonLabel,
-              sections: input.sections,
-            }
-
       return {
         row: {
           content_type: 'interactive',

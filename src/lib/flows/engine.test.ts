@@ -88,6 +88,7 @@ vi.mock("./meta-send", () => ({
 import {
   dispatchInboundToFlows,
   matchReplyId,
+  matchTextReply,
   matchesKeywordTrigger,
   isAutoAdvancing,
   isSuspending,
@@ -624,5 +625,42 @@ describe("send_buttons / send_list interpolate {{vars.*}} (#553)", () => {
         }),
       }),
     );
+  });
+});
+
+describe("matchTextReply", () => {
+  const buttons = {
+    node_type: "send_buttons",
+    config: {
+      buttons: [
+        { reply_id: "a", title: "Ver catálogo", next_node_key: "cat" },
+        { reply_id: "b", title: "Falar com atendente", next_node_key: "human" },
+      ],
+    },
+  };
+  const list = {
+    node_type: "send_list",
+    config: {
+      sections: [
+        { rows: [{ reply_id: "x", title: "Camisetas", next_node_key: "tees" }] },
+        { rows: [{ reply_id: "y", title: "Jeans", next_node_key: "jeans" }] },
+      ],
+    },
+  };
+
+  it("matches by number in display order, across list sections", () => {
+    expect(matchTextReply(buttons, " 2 ")).toBe("human");
+    expect(matchTextReply(list, "2")).toBe("jeans");
+  });
+
+  it("matches by title, case-insensitive", () => {
+    expect(matchTextReply(buttons, "ver CATÁLOGO")).toBe("cat");
+  });
+
+  it("returns null for out-of-range numbers, unknown text and other nodes", () => {
+    expect(matchTextReply(buttons, "0")).toBeNull();
+    expect(matchTextReply(buttons, "3")).toBeNull();
+    expect(matchTextReply(buttons, "oi")).toBeNull();
+    expect(matchTextReply({ node_type: "send_message", config: {} }, "1")).toBeNull();
   });
 });

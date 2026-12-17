@@ -253,10 +253,10 @@ async function showTypingIndicator(
   inboundMessageId: string,
 ): Promise<void> {
   try {
-    const { phoneNumberId, accessToken } = await loadAccountMetaCredentials(
-      db,
-      accountId,
-    )
+    const { phoneNumberId, accessToken, evolution } =
+      await loadAccountMetaCredentials(db, accountId)
+    // Evolution shows "typing…" itself via the send's presence option.
+    if (evolution) return
     await sendTypingIndicator({
       phoneNumberId,
       accessToken,

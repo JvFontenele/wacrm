@@ -93,6 +93,29 @@ export function matchReplyId(
 }
 
 /**
+ * Typed answer to a buttons/list prompt: the option's number in the
+ * order shown (Evolution sends prompts as numbered text menus) or its
+ * title, case-insensitive. Returns the next_node_key or null.
+ */
+export function matchTextReply(
+  node: { node_type: string; config: Record<string, unknown> },
+  text: string,
+): string | null {
+  let options: Array<{ title: string; next_node_key: string }> = [];
+  if (node.node_type === "send_buttons") {
+    options = (node.config as unknown as SendButtonsNodeConfig).buttons ?? [];
+  } else if (node.node_type === "send_list") {
+    const cfg = node.config as unknown as SendListNodeConfig;
+    options = (cfg.sections ?? []).flatMap((s) => s.rows ?? []);
+  }
+  const answer = text.trim().toLowerCase();
+  if (/^\d+$/.test(answer)) {
+    return options[Number(answer) - 1]?.next_node_key ?? null;
+  }
+  return options.find((o) => o.title.trim().toLowerCase() === answer)?.next_node_key ?? null;
+}
+
+/**
  * Case-insensitive contains/exact match against a list of keywords.
  * Used by the trigger evaluator. Stable enough that the v3 builder
  * UI can preview matches by passing canned strings.
@@ -1100,6 +1123,12 @@ async function handleReplyForActiveRun(
       currentNode.node_type === "send_list")
   ) {
     matched = matchReplyId(currentNode, message.reply_id);
+  } else if (
+    message.kind === "text" &&
+    (currentNode.node_type === "send_buttons" ||
+      currentNode.node_type === "send_list")
+  ) {
+    matched = matchTextReply(currentNode, message.text);
   } else if (
     message.kind === "text" &&
     currentNode.node_type === "collect_input"

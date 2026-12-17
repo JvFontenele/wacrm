@@ -5,6 +5,7 @@ import {
   engineSendInteractiveList,
 } from '@/lib/flows/meta-send'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { sendEvolutionText } from '@/lib/whatsapp/evolution-api'
 import {
   persistBotMessage,
   resolveEngineRecipient,
@@ -143,6 +144,19 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
       : null
 
   const attempt = async (phone: string): Promise<string> => {
+    if (config.api_type === 'evolution') {
+      if (input.kind === 'template') {
+        throw new Error('Templates are a Meta official-API feature and are not available on the Evolution transport.')
+      }
+      const r = await sendEvolutionText({
+        apiUrl: config.api_url,
+        instanceName: config.instance_name,
+        apiKey: accessToken,
+        to: phone,
+        text: input.text,
+      })
+      return r.messageId
+    }
     if (input.kind === 'template') {
       const r = await sendTemplateMessage({
         phoneNumberId: config.phone_number_id,
